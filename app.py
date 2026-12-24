@@ -27,7 +27,7 @@ def home():
                     margin: 0;
                 }}
                 .card {{
-                    background: white;
+                    background: green;
                     max-width: 600px;
                     margin: 30px auto;
                     padding: 30px;
