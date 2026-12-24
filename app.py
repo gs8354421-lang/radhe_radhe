@@ -1,12 +1,142 @@
-from flask import Flask
+from flask import Flask, request
 
 app = Flask(__name__)
 
-
-@app.route("/")
+@app.route("/", methods=["GET", "POST"])
 def home():
-  return "<h1>नमस्कार! माझा पहिला Python प्रोजेक्ट लाइव झाला आहे!</h1>"
+    if request.method == "POST":
+        # युजरने टाकलेले नाव घेणे
+        user_name = request.form.get("username", "").strip()
+        if not user_name:
+            user_name = "भक्त"
+            
+        return f"""
+        <!DOCTYPE html>
+        <html lang="mr">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>राधे राधे - नाम महात्म्य</title>
+            <style>
+                body {{
+                    font-family: Arial, sans-serif;
+                    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+                    color: #4e2600;
+                    text-align: center;
+                    padding: 20px;
+                    margin: 0;
+                }}
+                .card {{
+                    background: white;
+                    max-width: 600px;
+                    margin: 30px auto;
+                    padding: 30px;
+                    border-radius: 15px;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                    border-top: 6px solid #ff6f00;
+                }}
+                h1 {{ color: #e65100; font-size: 28px; }}
+                h2 {{ color: #bf360c; font-size: 22px; margin-top: 25px; }}
+                p {{ font-size: 18px; line-height: 1.7; text-align: justify; }}
+                .btn {{
+                    display: inline-block;
+                    margin-top: 20px;
+                    padding: 10px 20px;
+                    background-color: #ff6f00;
+                    color: white;
+                    text-decoration: none;
+                    border-radius: 8px;
+                    font-weight: bold;
+                }}
+            </style>
+        </head>
+        <body>
+            <div class="card">
+                <h1>🌸 राधे राधे, {user_name} जी! 🌸</h1>
+                <hr style="border: 0.5px solid #ffe0b2;">
+                <h2>✨ श्री राधा नाम महात्म्य ✨</h2>
+                <p>
+                    कलियुगात भगवंताच्या प्राप्तीचा सर्वात सोपा आणि श्रेष्ठ मार्ग म्हणजे <b>'नामस्मरण'</b> होय. 
+                    'राधे' हे केवळ दोन अक्षरांचे नाव नसून ती प्रत्यक्ष प्रेम आणि भक्तीची शक्ती आहे. 
+                    जेव्हा आपण अंतःकरणापासून 'राधे राधे' म्हणतो, तेव्हा मनातील सर्व चिंता, दुःख आणि नकारात्मकता दूर होते.
+                </p>
+                <p>
+                    संतांनी सांगितले आहे की, ज्याच्या मुखात सदैव 'राधे' नाम असते, त्याच्यावर स्वतः श्रीकृष्णाची अखंड कृपा राहते. 
+                    चला, आजपासून प्रत्येक श्वासासोबत प्रेमाने म्हणूया — <b>राधे राधे!</b>
+                </p>
+                <a href="/" class="btn">मागे जा</a>
+            </div>
+        </body>
+        </html>
+        """
 
+    # पहिले पेज (जिथे युजर नाव टाकेल)
+    return """
+    <!DOCTYPE html>
+    <html lang="mr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>स्वागत आहे - राधे राधे</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                height: 100vh;
+                margin: 0;
+                padding: 15px;
+            }
+            .box {
+                background: white;
+                padding: 35px;
+                border-radius: 15px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                text-align: center;
+                max-width: 400px;
+                width: 100%;
+                border-top: 6px solid #ff6f00;
+            }
+            h2 { color: #e65100; margin-bottom: 20px; }
+            input[type="text"] {
+                width: 90%;
+                padding: 12px;
+                font-size: 16px;
+                border: 2px solid #ffcc80;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                outline: none;
+            }
+            input[type="text"]:focus { border-color: #ff6f00; }
+            button {
+                background-color: #ff6f00;
+                color: white;
+                border: none;
+                padding: 12px 25px;
+                font-size: 18px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: bold;
+                width: 96%;
+            }
+            button:hover { background-color: #e65100; }
+        </style>
+    </head>
+    <body>
+        <div class="box">
+            <h2>🙏 आपले शुभ नाव टाका 🙏</h2>
+            <form method="POST">
+                <input type="text" name="username" placeholder="येथे तुमचे नाव लिहा..." required>
+                <br>
+                <button type="submit">पुढे पहा ✨</button>
+            </form>
+        </div>
+    </body>
+    </html>
+    """
 
 if __name__ == "__main__":
-  app.run(debug=True)
+    app.run(debug=True)
+
