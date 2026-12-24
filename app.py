@@ -24,7 +24,7 @@ def calculator():
     <body>
         <h2>साधा कॅल्क्युलेटर</h2>
         <form method="POST">
-           <h3> पहिला अंक: <input type="number" name="num1" step="any" required><br><br><h3>
+           <h3> पहिला अंक: <input type="number" name="num1" step="any" required><br><br></h3>
             <br><br>
             <br><br>
             <br><br>
