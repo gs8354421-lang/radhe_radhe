@@ -1,47 +1,66 @@
-from flask import Flask, request
+from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
-@app.route("/", methods=["GET", "POST"])
-def calculator():
-    result = ""
-    if request.method == "POST":
-        num1 = float(request.form.get("num1"))
-        num2 = float(request.form.get("num2"))
-        op = request.form.get("operation")
-
-        if op == "+":
-            result = num1 + num2
-        elif op == "-":
-            result = num1 - num2
-        elif op == "*":
-            result = num1 * num2
-        elif op == "/":
-            result = num1 / num2 if num2 != 0 else "0 ने भाग देता येत नाही"
-
-    return f"""
+# १. मुख्य पेज (HTML + JavaScript Fetch)
+@app.route("/")
+def index():
+    return """
     <html>
     <body>
-        <h2>साधा कॅल्क्युलेटर</h2>
-        <form method="POST">
-           <h3> पहिला अंक: <input type="number" name="num1" step="any" required><br><br></h3>
-            <br><br>
-            <br><br>
-            <br><br>
-            दुसरा अंक: <input type="number" name="num2" step="any" required><br><br>
-            क्रिया निवडा: 
-            <select name="operation">
-                <option value="+">बेरीज (+)</option>
-                <option value="-">वजाबाकी (-)</option>
-                <option value="*">गुणाकार (*)</option>
-                <option value="/">भागाकार (/)</option>
-            </select><br><br>
-            <button type="submit">मोजा (Calculate)</button>
-        </form>
-        <h3>उत्तर: {result}</h3>
+        <h2>पेज रिफ्रेश न होता POST आणि DELETE</h2>
+        
+        <!-- POST साठी इनपुट -->
+        <input type="text" id="msgInput" placeholder="काहीतरी लिहा...">
+        <button onclick="sendPost()">पाठवा (POST)</button>
+        
+        <!-- DELETE साठी बटण -->
+        <button onclick="sendDelete()">काढून टाका (DELETE)</button>
+        
+        <h3 id="status">येथे उत्तर दिसेल...</h3>
+
+        <script>
+            // १. POST फंक्शन (डेटा पाठवणे)
+            async function sendPost() {
+                let text = document.getElementById("msgInput").value;
+                
+                // सर्व्हरला पडद्यामागे POST रिक्वेस्ट पाठवणे
+                let response = await fetch("/api/data", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+                
+                let result = await response.json();
+                document.getElementById("status").innerText = result.reply;
+            }
+
+            // २. DELETE फंक्शन (डेटा डिलीट करणे)
+            async function sendDelete() {
+                // सर्व्हरला पडद्यामागे DELETE रिक्वेस्ट पाठवणे
+                let response = await fetch("/api/data", {
+                    method: "DELETE"
+                });
+                
+                let result = await response.json();
+                document.getElementById("status").innerText = result.reply;
+                document.getElementById("msgInput").value = "";
+            }
+        </script>
     </body>
     </html>
     """
+
+# २. सर्व्हरचा भाग जो POST आणि DELETE हाताळतो
+@app.route("/api/data", methods=["POST", "DELETE"])
+def handle_data():
+    if request.method == "POST":
+        data = request.get_json()
+        user_msg = data.get("message", "")
+        return jsonify({"reply": f"सर्व्हरने सेव्ह केले: {user_msg} ✅"})
+        
+    elif request.method == "DELETE":
+        return jsonify({"reply": "सर्व्हरवरून माहिती डिलीट झाली! 🗑️"})
 
 if __name__ == "__main__":
     app.run(debug=True)
